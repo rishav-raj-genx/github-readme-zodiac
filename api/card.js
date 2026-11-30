@@ -1,5 +1,9 @@
-import { fetchGitHubProfile, fetchActivity } from "../src/lib/github.js";
-import { resolveZodiac } from "../src/lib/zodiac.js";
+import {
+  fetchGitHubProfile,
+  fetchActivity,
+  normalizeUsername,
+} from "../src/lib/github.js";
+import { resolveZodiac, validateZodiacParams } from "../src/lib/zodiac.js";
 import { calculateStats } from "../src/lib/stats.js";
 import { dailyForecast } from "../src/lib/forecast.js";
 import { renderZodiacCard } from "../src/render/card.js";
@@ -34,9 +38,7 @@ export default async function handler(req, res) {
 
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-    const username = (url.searchParams.get("username") || "")
-      .trim()
-      .replace(/\.svg$/i, "");
+    const username = normalizeUsername(url.searchParams.get("username"));
     const birthdate = url.searchParams.get("birthdate") || undefined;
     const sign = url.searchParams.get("sign") || undefined;
     const role = sanitizeText(url.searchParams.get("role"), 40);
@@ -48,6 +50,10 @@ export default async function handler(req, res) {
     }
     if (!/^[a-zA-Z0-9-]{1,39}$/.test(username)) {
       return sendErrorSvg(res, 400, "Invalid GitHub username");
+    }
+    const paramError = validateZodiacParams({ sign, birthdate });
+    if (paramError) {
+      return sendErrorSvg(res, 400, escapeAttr(paramError));
     }
 
     const [profile, activity] = await Promise.all([

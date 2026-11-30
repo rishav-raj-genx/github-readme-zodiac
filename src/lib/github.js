@@ -28,6 +28,19 @@ async function gh(path) {
   return res.json();
 }
 
+/**
+ * Clean a pasted username: trims and strips a leading "@", a
+ * "http(s)://(www.)github.com/" prefix, a trailing "/" and ".svg".
+ */
+export function normalizeUsername(raw) {
+  return String(raw ?? "")
+    .trim()
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+    .replace(/^@/, "")
+    .replace(/\/+$/, "")
+    .replace(/\.svg$/i, "");
+}
+
 function guessRole(languages) {
   const top = languages[0]?.name?.toLowerCase() ?? "";
   // Short labels — pin/SVG both clip easily with long "…Developer" strings

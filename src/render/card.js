@@ -307,7 +307,11 @@ export function renderZodiacCard({ profile, zodiac, stats, forecast, activity, m
   const role = profile.role || "Software Developer";
   const uid = `zg-${profile.username}-${zodiac.id}`.replace(/[^a-z0-9-]/gi, "");
   const sourceLabel =
-    meta.source === "birthdate" ? "mapped by birthdate" : "mapped by star-seed";
+    meta.source === "param"
+      ? "chosen sign"
+      : meta.source === "birthdate"
+        ? "mapped by birthdate"
+        : "mapped by star-seed";
   const nameLabel = realName ? `${login} (${realName})` : login;
   const nameLine = realName
     ? `${escapeXml(login)}<tspan fill="${colors.muted}" font-size="13" font-weight="700">  ${escapeXml(realName)}</tspan>`
